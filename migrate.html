@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><button onclick="run(this)" style="font-size:20px;padding:12px">Move logins (run once)</button><pre id="o" style="white-space:pre-wrap"></pre><script>
+const mail=n=>'u'+[...new TextEncoder().encode(n.trim().toLowerCase())].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,60)+'@ff.example.com',pw=p=>'ff-'+p+'-2026';
+firebase.initializeApp({apiKey:"AIzaSyBBLoPRT2ryVu1cQh1hTjNZ9bdTO4GGpUo",authDomain:"future-fund-new.firebaseapp.com",projectId:"future-fund-new",storageBucket:"future-fund-new.firebasestorage.app",messagingSenderId:"619443738419",appId:"1:619443738419:web:c5ec887a7dc37410e5d046"});
+async function run(btn){btn.disabled=true;const db=firebase.firestore(),auth=firebase.auth(),say=x=>o.textContent+=x+'\n';
+ try{for(const d of (await db.collection('users').get()).docs){const u=d.data();
+  if(!u.pin){say(u.name+': already done');continue}
+  try{let a;try{a=(await auth.createUserWithEmailAndPassword(mail(u.name),pw(u.pin))).user}catch(e){if(e.code!=='auth/email-already-in-use')throw e;a=(await auth.signInWithEmailAndPassword(mail(u.name),pw(u.pin))).user}
+   await db.collection('links').doc(a.uid).set({m:d.id});
+   await d.ref.update({pin:firebase.firestore.FieldValue.delete()});say(u.name+': OK')}
+  catch(e){say(u.name+': FAILED '+(e.code||e.message))}}
+ await auth.signOut();say('Finished')}catch(e){say('FAILED '+(e.code||e.message))}btn.disabled=false}
+</script>
